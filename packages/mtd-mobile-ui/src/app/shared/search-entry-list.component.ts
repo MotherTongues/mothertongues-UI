@@ -2,6 +2,7 @@ import {
   Component,
   Input,
   OnChanges,
+  SimpleChanges,
   OnInit,
   ViewEncapsulation,
   ChangeDetectionStrategy
@@ -20,6 +21,7 @@ import { DictionaryEntryExportFormat, Result } from '@mothertongues/search';
 export class SearchEntryListComponent implements OnChanges, OnInit {
   edit = false;
   maxResults = 20; // this can make it super slow if it's unconstrained
+  pageStart = 0;
   $entriesHash;
   @Input()
   parentEdit!: boolean;
@@ -64,7 +66,10 @@ export class SearchEntryListComponent implements OnChanges, OnInit {
     return htmlTerms.join(' ');
   }
 
-  ngOnChanges() {
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['entries'] || changes['searchterm']) {
+      this.pageStart = 0;
+    }
     if (this.parentEdit !== undefined) {
       this.edit = this.parentEdit;
     }

@@ -1,9 +1,35 @@
 <div class="browseElements">
   @if (entries.length > 0) {
+    @let page = entries.slice(pageStart, pageStart + maxResults);
+    @if (entries.length > maxResults) {
+      <ion-toolbar>
+        <ion-buttons slot="start">
+          <ion-button
+            aria-label="Previous results"
+            [disabled]="pageStart === 0"
+            (click)="pageStart = pageStart - maxResults"
+          >
+            <ion-icon slot="icon-only" name="chevron-back-outline"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+        <span role="status">
+          Viewing {{ pageStart + 1 }} to {{ pageStart + page.length }} of {{ entries.length }}
+        </span>
+        <ion-buttons slot="end">
+          <ion-button
+            aria-label="Next results"
+            [disabled]="pageStart + page.length >= entries.length"
+            (click)="pageStart = pageStart + maxResults"
+          >
+            <ion-icon slot="icon-only" name="chevron-forward-outline"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    }
     <ion-list>
       @if ($entriesHash | async; as entriesHash) {
         <div>
-          @for (entry of entries.slice(0, maxResults); track entry) {
+          @for (entry of page; track $index) {
             <ion-item
               class="matchContainer"
               (click)="showModal(entriesHash[entry[1]])"
